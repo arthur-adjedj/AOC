@@ -9,18 +9,17 @@ open Lean Elab Parser Term
 -/
 elab "#" s:term "#": term => do
   let dir ← getFileName
-  let dir := dir.dropRightWhile (fun c => c != '/' && c != '\\')
+  let dir := dir.dropEndWhile (fun c => c != '/' && c != '\\')
   let s ← elabTerm s none
-  return mkApp (mkConst ``System.FilePath.mk) (mkApp (mkApp (mkConst ``String.append) (mkStrLit dir)) s)
+  return mkApp (mkConst ``System.FilePath.mk) (mkApp (mkApp (mkConst ``String.append) (mkStrLit dir.toString)) s)
 
-@[inline] def Substring.get! : Substring → String.Pos → Char
-  | ⟨s, b, _⟩, p => s.get! (b+p)
+@[inline] def Substring.get? : Raw → String.Pos.Raw → Option Char := fun s p =>
+  let r := s.get p
+  if r == default then none
+  else some r
 
-@[inline] def Substring.get? : Substring → String.Pos → Option Char
-  | ⟨s, b, _⟩, p => s.get? (b+p)
-
-def Substring.startsWith (s : Substring) (pre : String) :=
-  s.take pre.length == pre.toSubstring
+def Substring.startsWith (s : Raw) (pre : String) :=
+  s.take pre.length == pre.toRawSubstring
 
 instance [h₁ : Decidable P] [h₂ : Decidable Q] : Decidable (∃ _ : P, Q) :=
   match h₁,h₂ with
@@ -37,7 +36,7 @@ instance {i : Nat × Nat}: Decidable (∃ h : i.fst < Array.size xs, i.2 < Array
   else
     isFalse fun c => h₁ c.1
 
-def String.toArray (s: String) : Array Char := s.data.toArray
+def String.toArray (s: String) : Array Char := s.chars.toArray
 
 def Array.toNat (arr : Array Char) : Nat :=
   arr.foldl (fun n c => 10*n+ c.toString.toNat!) 0

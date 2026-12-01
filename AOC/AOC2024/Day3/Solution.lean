@@ -3,7 +3,7 @@ import AOC.Utils
 
 open Std Internal Parsec String
 
-namespace Day3
+namespace AOC2024.Day3
 
 @[inline]
 def tryCatch2 (p : Parsec ι α) (csuccess : α → Parsec ι β) (cerror : Unit → Parsec ι β)
@@ -44,4 +44,4 @@ def part₁ : IO Nat := do
     res := res + (checkAll.run line).toOption.get!
   return res
 
-#eval part₁
+-- #eval part₁

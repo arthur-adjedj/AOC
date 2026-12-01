@@ -1,6 +1,6 @@
 import AOC.Utils
 
-namespace Day4
+namespace AOC2023.Day4
 
 
 structure Scratchpad where
@@ -22,8 +22,8 @@ def Scratchpad.points (nums : Scratchpad) : Nat :=
 def _root_.String.toScratchpad (s : String) : Scratchpad := Id.run do
   let [_head,picks]   := s.splitOn ":" | unreachable!
   let [winNums,nums] := picks.splitOn "|" | unreachable!
-  let winNums := winNums.trim.splitOn " " |>.map (·.toNat!)
-  let nums := nums.trim.splitOn " " |>.filterMap (·.toNat?)
+  let winNums := winNums.trimAscii.split Char.isWhitespace |>.map (·.toNat!) |>.toList
+  let nums := nums.trimAscii.split Char.isWhitespace |>.filterMap (·.toNat?) |>.toList
   ⟨1,winNums,nums⟩
 
 def part₁ : IO Nat := do

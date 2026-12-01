@@ -1,6 +1,6 @@
 import AOC.Utils
 
-namespace Day2
+namespace AOC2023.Day2
 
 structure Count where
   red : Nat
@@ -16,7 +16,7 @@ def Count.isValid (c : Count) : Bool :=
 def Count.power (c : Count) : Nat := c.1*c.2*c.3
 
 def changeCount (c : Count) (s : String) : Count := Id.run do
-  let s : String := s.trim
+  let s : String := s.trimAscii.toString
   let [n,s] := s.splitOn " " | unreachable!
   let n := n.toNat!
   if s.endsWith "red" then
@@ -28,9 +28,7 @@ def changeCount (c : Count) (s : String) : Count := Id.run do
   else unreachable!
 
 def getGameId (s : String) : Nat := Id.run do
-  let s := s.trim
-  let [_,id] := s.splitOn " " | unreachable!
-  id.toNat!
+  s.trimAscii.split Char.isWhitespace |>.drop 1 |>.first? |>.get! |>.toNat!
 
 def isValidGame (s : String) : (Nat × Bool) := Id.run do
   let head::[picks] := s.splitOn ":" | unreachable!

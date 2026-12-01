@@ -1,6 +1,6 @@
 import AOC.Utils
 
-namespace Day3
+namespace AOC2023.Day3
 
 /-the borders of the matrix can be considered to be `'.'` -/
 instance (priority := high) : Inhabited Char := ⟨'.'⟩

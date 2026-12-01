@@ -1,6 +1,6 @@
 import AOC.Utils
 
-namespace Day1
+namespace AOC2024.Day1
 
 def getNumbers (s : String) : Nat × Nat := Id.run do
   let [n1,n2] := s.splitOn "   " | unreachable!

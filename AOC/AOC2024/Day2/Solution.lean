@@ -1,6 +1,6 @@
 import AOC.Utils
 
-namespace Day2
+namespace AOC2024.Day2
 
 def checkReport (incr?: Bool): List Nat → Bool
   | [] | [_] => true
@@ -20,4 +20,4 @@ def part₁ : IO Nat := do
     if checkReport (x₁<x₂) l then res := res+1
   return res
 
-#eval part₁
+-- #eval part₁
