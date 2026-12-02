@@ -1,6 +1,6 @@
 import AOC.Utils
 
-namespace AOC2023.Day1
+namespace AOC2026.Day1
 
 def inc (m : Std.HashMap Nat Nat) (n : Nat) :=
   if m.contains n then m.modify n (·+1)
