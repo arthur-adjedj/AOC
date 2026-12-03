@@ -68,25 +68,16 @@ def Grid.nsquaresRotated {n k : Nat} (g : Grid n k) : Nat := Id.run do
     let line := g[t]
     for hl : left in [0:n] do
         unless line[left] do continue
-        -- dbg_trace "top left: {(t,left)}"
-        -- dbg_trace "max right: {n - left - 1}"
         for hr : right in [1:n - left] do
           for ho : offset in [0:k-t] do
             let some rightLine := g[t + offset]? | continue
             let some true := rightLine[left + right]? | continue
-            -- dbg_trace "top right: {(t + offset, left + right)} (offset := {offset})"
             unless left >= offset do continue
             let some botLeftLine := g[t + right]? | continue
-            -- dbg_trace "bot left line: {t + right}"
             let some true := botLeftLine[left - offset]? | continue
-            -- dbg_trace "bot left row: {left - offset}"
             let some botRightLine := g[t + offset + right]? | continue
-            -- dbg_trace "bot right line: {t + offset + right}"
             unless left + right >= offset do continue
-            -- dbg_trace "ok"
             let some true := botRightLine[left + right - offset]? | continue
-            -- dbg_trace "bot right row: {left + right - offset}"
-            -- dbg_trace s!"({(t,left)},{(t+offset,left+right)},{(t+right,left-offset)},{(t+offset+right,right-offset)})"
             res := res + 1
   return res
 
