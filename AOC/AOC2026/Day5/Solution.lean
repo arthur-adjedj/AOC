@@ -59,37 +59,22 @@ def Button.apply : Button → Array Nat → Array Nat
 #guard rightShift.apply #[1,7,3] == #[1,7]
 #guard rightShift.apply #[] == #[]
 
-declare_syntax_cat button
-syntax "[" noWs num noWs "]" : button
-syntax "[*"noWs num noWs "]": button
-syntax "[/"noWs num noWs "]": button
-syntax "[" noWs num noWs "->" noWs num noWs "]": button
-syntax "[oct]": button
-syntax "[bksp]": button
-declare_syntax_cat buttons
-syntax button* : buttons
-
-def _root_.Lean.Syntax.toButton : Syntax → Option Button
-  | `(button|[$n:num]) => appends n.getNat
-  | `(button|[*$n:num]) => mult n.getNat
-  | `(button|[/$n:num]) => div n.getNat
-  | `(button|[$n:num->$k:num]) => replace n.getNat k.getNat
-  | `(button|[oct]) => octal
-  | `(button|[bksp]) => rightShift
+def parseButton : List Char → Option Button
+  | ['[','o','c','t',']'] => octal
+  | ['[','b','k','s','p',']'] => rightShift
+  | ['[',n,']'] => appends n.toString.toNat!
+  | ['[','*',n,']'] => mult n.toString.toNat!
+  | ['[','/',n,']'] => div n.toString.toNat!
+  | ['[',n,'-','>',k,']'] => replace n.toString.toNat! k.toString.toNat!
   | _ => none
 
-def _root_.Lean.Syntax.toButtons : Syntax → Option (Array Button)
-  | `(buttons|$[$buttons:button]* ) => do
+def parseButtons (s : String) : Option (Array Button) := do
+    let buttons := s.trimAscii.split " " |>.map (·.toString.toList) |>.toArray
     let mut res := Array.mkEmpty buttons.size
     for b in buttons do
-      let b ← b.raw.toButton
+      let b ← parseButton b
       res := res.push b
     return res
-  | _ => none
-
-def parseButtons (s : String) : CoreM (Option (Array Button)) := do
-  let .ok stx := Lean.Parser.runParserCategory (← getEnv) `buttons s | return none
-  return stx.toButtons
 
 def getSum (buttons : Array Button) : Nat := Id.run do
   let mut res : Std.TreeSet (Array Nat) := {#[0]}
@@ -98,20 +83,20 @@ def getSum (buttons : Array Button) : Nat := Id.run do
   let sum : Nat := res.foldl (init := 0) (· + Nat.ofFinDigits 10 ·)
   return sum
 
-def test (line : String) : CoreM Nat := do
-  let some buttons ← parseButtons line | throwError "uh"
+def test (line : String) : Nat := Id.run do
+  let some buttons := parseButtons line | unreachable!
   return getSum buttons
 
-def part₁ : CoreM Nat := do
-  let #[line] ← IO.FS.lines #"input"# | throwError "uh"
-  let some buttons ← parseButtons line | throwError "uh"
+def part₁ : IO Nat := do
+  let #[line] ← IO.FS.lines #"input"#   | unreachable!
+  let some buttons := parseButtons line | unreachable!
   return getSum buttons
 
 /-- info: 4268 -/
 #guard_msgs in
 #eval test "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
---#eval part₁
+#eval part₁
 
 def getSum' (buttons : Array Button) : Nat := Id.run do
   let mut res : Std.TreeSet (Array Nat) := {#[0]}
@@ -126,7 +111,7 @@ def getSum' (buttons : Array Button) : Nat := Id.run do
   return sum
 
 def test' (line : String) : CoreM Nat := do
-  let some buttons ← parseButtons line | throwError "uh"
+  let some buttons := parseButtons line | unreachable!
   return getSum' buttons
 
 /-- info: 35332647 -/
@@ -135,7 +120,7 @@ def test' (line : String) : CoreM Nat := do
 
 def part₂ : CoreM Nat := do
   let #[line] ← IO.FS.lines #"input"# | throwError "uh"
-  let some buttons ← parseButtons line | throwError "uh"
+  let some buttons := parseButtons line | unreachable!
   return getSum' buttons
 
---#eval part₂
+#eval part₂
